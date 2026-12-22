@@ -23,7 +23,7 @@ jobs:
           New-Item -ItemType Directory -Force $p | Out-Null
           Copy-Item build/Release/plugin-spike2launch64.dll, package/plugin.cfg, package/spike2-handoff.ps1 $p
           Copy-Item build/Release/match_test.exe out
-          Copy-Item README.md out
+          Copy-Item README.md, LICENSE out
           @(
             "SPIKE 2 Launch $env:GITHUB_REF_NAME"
             "Source code: https://github.com/$env:GITHUB_REPOSITORY/tree/$env:GITHUB_REF_NAME"

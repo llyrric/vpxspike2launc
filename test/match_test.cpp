@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Checks which tables the plugin hands to SPIKE 2: match_test.exe <table.vpx>...
 #include "../src/Spike2LaunchPlugin.cpp"
 #include <cstdio>

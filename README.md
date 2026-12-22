@@ -129,4 +129,7 @@ script starts VPX again with its original arguments.
 The table itself is the loading screen because the front end reads the buttons directly, so a plugin cannot block them
 there, and switching back to it would flash the desktop.
 
-The headers in `third_party` come from [VPX](https://github.com/vpinball/vpinball) (its plugin SDK) and keep their own license headers.
+## License
+
+GPL-3.0-or-later, see [LICENSE](LICENSE). The headers in `third_party` come from the plugin SDK of
+[VPX](https://github.com/vpinball/vpinball) and keep their own license headers.

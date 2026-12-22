@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // SPIKE 2 Launch: lets the VPX 10.9 front end start SPIKE 2 tables.
 //
 // A SPIKE 2 table cannot run inside the front end's own VPX: the SPIKE 2 VPX app
