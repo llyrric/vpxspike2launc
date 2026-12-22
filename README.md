@@ -14,10 +14,6 @@ table in a VPX of its own. This plugin does the handover.
   (`%LOCALAPPDATA%\Programs\SPIKE 2 VPX`), with your own game images. Tested with app version 0.8.5.
 - **Two separate VPX programs:** the one with your front end, and the one the SPIKE 2 app uses. The plugin does nothing
   when the app is set to the same `.exe` as the front end.
-- To build it: [Visual Studio 2022](https://visualstudio.microsoft.com/) with "Desktop development with C++",
-  [CMake](https://cmake.org/) 3.20 or newer, and [Git](https://git-scm.com/).
-
-There is no ready-made download yet: you build the plugin once, then copy three files.
 
 ## Install
 
@@ -26,29 +22,15 @@ There is no ready-made download yet: you build the plugin once, then copy three 
 In the app, pair each game image with its (PAD) table and **play it once from the app**. The plugin uses those pairings and
 the app's own launcher, so a game that does not start from the app will not start from the front end either.
 
-### 2. Build
+### 2. Download
 
-In PowerShell:
-
-```powershell
-git clone https://github.com/llyrric/vpxspike2launc.git
-cd vpxspike2launc
-cmake -S . -B build -G "Visual Studio 17 2022" -A x64
-cmake --build build --config Release
-```
-
-The plugin is now `build\Release\plugin-spike2launch64.dll`. The VPX plugin headers it needs are included.
+Get `SPIKE2Launch.zip` from the [latest release](https://github.com/llyrric/vpxspike2launc/releases/latest). Before you extract it, right-click the zip,
+choose Properties, tick **Unblock** if it is there, and press OK. (Or [build it yourself](#build-it-yourself).)
 
 ### 3. Copy to VPX
 
-Close VPX. Change the first line to the VPX folder **with your front end**, not the one the SPIKE 2 app uses:
-
-```powershell
-$vpx = "C:\vPinball\VPX 10.9"
-$to = "$vpx\plugins\spike2launch"
-New-Item -ItemType Directory -Force $to
-Copy-Item build\Release\plugin-spike2launch64.dll, package\plugin.cfg, package\spike2-handoff.ps1 $to
-```
+Close VPX. Extract the zip and copy the `spike2launch` folder in it to the `plugins` folder of the VPX folder **with your front end**, not the one the SPIKE 2 app uses.
+You then have, for example, `C:\vPinball\VPX 10.9\plugins\spike2launch\plugin.cfg`.
 
 The plugin writes its log and status files in that folder, so your Windows user must be allowed to write there.
 
@@ -72,10 +54,11 @@ The SPIKE 2 tables must be in a folder your front end shows. These all count as 
 
 ### 6. Check it
 
-`match_test` shows which game a table would start, without starting it:
+`match_test.exe` (in the zip, next to the plugin folder) shows which game a table would start, without starting it. In PowerShell, in
+the folder where you extracted the zip:
 
 ```powershell
-build\Release\match_test.exe "C:\vPinball\Tables\Deadpool\Deadpool (PAD).vpx"
+.\match_test.exe "C:\vPinball\Tables\Deadpool\Deadpool (PAD).vpx"
 ```
 
 Then start the table from the front end.
@@ -106,9 +89,34 @@ Logs, in `plugins\spike2launch`:
 
 The plugin's own decision ("is this a SPIKE 2 table?") is in `%APPDATA%\VPinballX\10.9\vpinball.log`; look for `Spike2Launch`.
 
+## Build it yourself
+
+You need [Visual Studio 2022](https://visualstudio.microsoft.com/) with "Desktop development with C++",
+[CMake](https://cmake.org/) 3.20 or newer, and [Git](https://git-scm.com/).
+
+In PowerShell:
+
+```powershell
+git clone https://github.com/llyrric/vpxspike2launc.git
+cd vpxspike2launc
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+cmake --build build --config Release
+```
+
+The plugin is now `build\Release\plugin-spike2launch64.dll`. The VPX plugin headers it needs are included.
+
+Then close VPX and copy the files, in the same PowerShell window. Change the first line to the VPX folder **with your front end**, not the one the SPIKE 2 app uses:
+
+```powershell
+$vpx = "C:\vPinball\VPX 10.9"
+$to = "$vpx\plugins\spike2launch"
+New-Item -ItemType Directory -Force $to
+Copy-Item build\Release\plugin-spike2launch64.dll, package\plugin.cfg, package\spike2-handoff.ps1 $to
+```
+
 ## Update or remove
 
-- **Update:** close VPX, run `git pull`, build again and copy the three files again.
+- **Update:** close VPX, download the latest release (or run `git pull` and build again) and copy the three files again.
 - **Turn off:** set `Enable = 0` in `VPinballX.ini`. **Remove:** also delete the `plugins\spike2launch` folder.
 
 ## How it works

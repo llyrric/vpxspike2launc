@@ -1,0 +1,40 @@
+# Builds the plugin and publishes it as a GitHub release when a version tag (v1.2.3) is pushed
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+          if ($LASTEXITCODE) { exit 1 }
+          cmake --build build --config Release
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Package
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $p = "out/spike2launch"
+          New-Item -ItemType Directory -Force $p | Out-Null
+          Copy-Item build/Release/plugin-spike2launch64.dll, package/plugin.cfg, package/spike2-handoff.ps1 $p
+          Copy-Item build/Release/match_test.exe out
+          Copy-Item README.md out
+          @(
+            "SPIKE 2 Launch $env:GITHUB_REF_NAME"
+            "Source code: https://github.com/$env:GITHUB_REPOSITORY/tree/$env:GITHUB_REF_NAME"
+            ""
+            "The plugin contains code of the Visual Pinball X plugin SDK (https://github.com/vpinball/vpinball),"
+            "licensed under the GNU General Public License, version 3 or later: https://www.gnu.org/licenses/gpl-3.0.html"
+          ) | Set-Content out/NOTICE.txt
+          Compress-Archive -Path out/* -DestinationPath SPIKE2Launch.zip
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = "For Visual Pinball X 10.9, Windows 64-bit. Download **SPIKE2Launch.zip** below and follow the install steps in the [README](https://github.com/$env:GITHUB_REPOSITORY#install)."
+          gh release create $env:GITHUB_REF_NAME SPIKE2Launch.zip --title "SPIKE 2 Launch $env:GITHUB_REF_NAME" --notes $notes --verify-tag
